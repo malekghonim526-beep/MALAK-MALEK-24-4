@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>رحلة للقمر 🌙</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    background-color: #13112b;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.7) 1.5px, transparent 1.5px);
+    background-size: 46px 46px;
+    color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  .header {
+    text-align: center;
+    padding: 36px 20px 18px;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 12px rgba(255, 230, 128, 0.25);
+  }
+
+  .header p {
+    font-size: 1rem;
+    color: #d4d2e8;
+    font-weight: 600;
+  }
+
+  #login-view {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+  }
+
+  .password-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+    width: 100%;
+  }
+
+  #password-input {
+    background-color: rgba(15, 13, 35, 0.85);
+    border: 2px solid #2c4a8c;
+    border-radius: 14px;
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 12px 16px;
+    width: 190px;
+    text-align: center;
+    outline: none;
+    direction: ltr;
+  }
+
+  #start-btn {
+    background: linear-gradient(135deg, #ffe27a, #f3c65f);
+    color: #1c1936;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    padding: 12px 22px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(243, 198, 95, 0.3);
+    white-space: nowrap;
+  }
+
+  #error-msg {
+    color: #ff7b89;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-top: 14px;
+    min-height: 24px;
+    display: none;
+  }
+
+  #error-msg.show {
+    display: block;
+  }
+
+  #journey-view {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 440px;
+    padding: 0 16px 140px;
+  }
+
+  .planets-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 34px 20px;
+    width: 100%;
+    padding: 18px 10px 30px;
+  }
+
+  .planet-slot {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .planet-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px;
+    border-radius: 50%;
+  }
+
+  .planet-btn svg {
+    width: 74px;
+    height: 74px;
+    display: block;
+    overflow: visible;
+  }
+
+  .planet-btn.locked {
+    opacity: 0.45;
+    filter: grayscale(0.45) brightness(0.8);
+  }
+
+  .planet-btn.active {
+    opacity: 1;
+    filter: drop-shadow(0 0 16px rgba(255, 224, 130, 0.75));
+  }
+
+  .planet-btn.visited {
+    opacity: 1;
+    filter: drop-shadow(0 0 12px rgba(255, 214, 153, 0.45));
+  }
+
+  #finale {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 10px;
+    margin-bottom: 20px;
+  }
+
+  #finale.show {
+    display: flex;
+  }
+
+  .message-wrapper {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 400px;
+    z-index: 50;
+  }
+
+  .message-box {
+    background: rgba(25, 22, 54, 0.92);
+    border: 1.5px solid #595585;
+    border-radius: 16px;
+    padding: 18px 20px;
+    text-align: center;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #f7f5ff;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hidden-view {
+    display: none !important;
+  }
+
+  .shown-flex {
+    display: flex !important;
+  }
+</style>
+</head>
+<body>
+
+  <div id="login-view">
+    <div class="header">
+      <h1>رحلة للقمر 🌙</h1>
+      <p>اكتب الباسورد</p>
+    </div>
+
+    <div class="password-box">
+      <input type="text" id="password-input" value="24/4" placeholder="••••" autocomplete="off" />
+      <button type="button" id="start-btn" onclick="window.__unlockMoonJourney && window.__unlockMoonJourney()">ابدا الرحلة</button>
+    </div>
+    <div id="error-msg">الباسورد غلط، جرب تاني 🥺</div>
+  </div>
+
+  <div id="journey-view">
+    <div class="header">
+      <h1>رحلة للقمر 🌙</h1>
+      <p>دوسي على الكواكب بالترتيب لحد القمر</p>
+    </div>
+
+    <div class="planets-grid" id="planets-grid">
+      <div class="planet-slot">
+        <button type="button" class="planet-btn active" data-index="0" onclick="window.__clickPlanet && window.__clickPlanet(0)" aria-label="كوكب 1">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="#9c8b78"/>
+            <circle cx="38" cy="40" r="7" fill="#6d6051" opacity="0.6"/>
+            <circle cx="62" cy="55" r="9" fill="#5e5245" opacity="0.55"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="planet-slot">
+        <button type="button" class="planet-btn locked" data-index="1" onclick="window.__clickPlanet && window.__clickPlanet(1)" aria-label="كوكب 2">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="#e0a85b"/>
+            <path d="M18 42 Q50 32 82 44" stroke="#f5d08a" stroke-width="6" fill="none" opacity="0.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="planet-slot">
+        <button type="button" class="planet-btn locked" data-index="2" onclick="window.__clickPlanet && window.__clickPlanet(2)" aria-label="كوكب 3">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="#2575dc"/>
+            <path d="M28 28 Q42 22 46 38 Q38 48 26 42 Z" fill="#46b35d"/>
+            <path d="M40 58 Q56 56 60 74 Q42 80 34 66 Z" fill="#4ec267"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="planet-slot">
+        <button type="button" class="planet-btn locked" data-index="3" onclick="window.__clickPlanet && window.__clickPlanet(3)" aria-label="كوكب 4">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="#d84b36"/>
+            <circle cx="38" cy="48" r="8" fill="#99271b" opacity="0.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="planet-slot">
+        <button type="button" class="planet-btn locked" data-index="4" onclick="window.__clickPlanet && window.__clickPlanet(4)" aria-label="كوكب 5">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="#c79267"/>
+            <rect x="16" y="34" width="68" height="7" fill="#8c5434" opacity="0.7"/>
+            <circle cx="62" cy="52" r="8" fill="#d15b38" opacity="0.85"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="planet-slot">
+        <button type="button" class="planet-btn locked" data-index="5" onclick="window.__clickPlanet && window.__clickPlanet(5)" aria-label="كوكب 6">
+          <svg viewBox="0 0 110 100">
+            <ellipse cx="55" cy="50" rx="50" ry="14" fill="none" stroke="#e8cfa0" stroke-width="7" opacity="0.75" transform="rotate(-18 55 50)"/>
+            <circle cx="55" cy="50" r="30" fill="#d8b279"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="planet-slot">
+        <button type="button" class="planet-btn locked" data-index="6" onclick="window.__clickPlanet && window.__clickPlanet(6)" aria-label="كوكب 7">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="#5fd0e3"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="planet-slot">
+        <button type="button" class="planet-btn locked" data-index="7" onclick="window.__clickPlanet && window.__clickPlanet(7)" aria-label="كوكب 8">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="36" fill="#2c55d6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="planet-slot" style="grid-column: 1 / -1; margin-top: 6px;">
+        <button type="button" class="planet-btn locked" data-index="8" onclick="window.__clickPlanet && window.__clickPlanet(8)" aria-label="القمر">
+          <svg viewBox="0 0 100 100" style="width: 82px; height: 82px;">
+            <circle cx="50" cy="50" r="38" fill="#e5e3dc"/>
+            <circle cx="36" cy="40" r="8" fill="#b3b1aa" opacity="0.65"/>
+            <circle cx="62" cy="56" r="10" fill="#a6a49d" opacity="0.55"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="finale">
+      <svg viewBox="0 0 260 210" width="250" height="200">
+        <path d="M130 56 C130 48 118 40 110 48 C102 56 112 70 130 82 C148 70 158 56 150 48 C142 40 130 48 130 56 Z" fill="#ff5e7e"/>
+        <g transform="translate(88, 92)">
+          <path d="M-24 68 C-24 44 24 44 24 68 Z" fill="#3a8dff"/>
+          <circle cx="0" cy="24" r="22" fill="#f7c8a0"/>
+          <path d="M-22 22 C-22 -2 22 -2 22 22 C16 10 -16 10 -22 22 Z" fill="#4a2c18"/>
+          <circle cx="-7" cy="24" r="2.2" fill="#2b1b12"/>
+          <circle cx="7" cy="24" r="2.2" fill="#2b1b12"/>
+          <path d="M-6 32 Q0 38 6 32" stroke="#2b1b12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(152, 96)">
+          <path d="M-24 22 C-26 56 26 56 24 22 Z" fill="#59331d"/>
+          <path d="M-22 64 C-22 42 22 42 22 64 Z" fill="#ff6b9d"/>
+          <circle cx="0" cy="24" r="21" fill="#f7c8a0"/>
+          <path d="M-21 20 C-18 2 18 2 21 20 C12 12 -12 12 -21 20 Z" fill="#59331d"/>
+          <circle cx="-7" cy="24" r="2.2" fill="#2b1b12"/>
+          <circle cx="7" cy="24" r="2.2" fill="#2b1b12"/>
+          <path d="M-6 32 Q0 38 6 32" stroke="#2b1b12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <path d="M40 120 A92 92 0 1 0 218 148 A74 74 0 1 1 40 120 Z" fill="#ffe169"/>
+      </svg>
+    </div>
+
+    <div class="message-wrapper">
+      <div class="message-box" id="message-box">ابدأي من أول كوكب ✨</div>
+    </div>
+  </div>
+
+<script>
+  (function() {
+    var CORRECT_PASSWORD = "24/4";
+    var messages = [
+      "من أول ما عرفتك والدنيا بقت أوسع.",
+      "كل طريق ببعدي عليكي بيبقى أحلى.",
+      "وجودك بيدفي أبرد يوم عندي.",
+      "ضحكتك هي الشمس بتاعي.",
+      "معاكي بحس بالهدوء والأمان.",
+      "تفاصيلك الصغيرة كلها غالية عندي.",
+      "لو لفيت الكون كله هختارك إنتي.",
+      "نفسي نكمل الرحلة دي سوا.",
+      "وصلتي للقمر... بس قمري أنا إنتي 🤍"
+    ];
+
+    var currentStep = 0;
+
+    function normalizeDigits(str) {
+      return String(str || "")
+        .replace(/[٠-٩]/g, function(d) { return String.fromCharCode(d.charCodeAt(0) - 1632); })
+        .replace(/[۰-۹]/g, function(d) { return String.fromCharCode(d.charCodeAt(0) - 1728); })
+        .replace(/\s+/g, "")
+        .trim();
+    }
+
+    function openJourney() {
+      var loginView = document.getElementById("login-view");
+      var journeyView = document.getElementById("journey-view");
+      var errorMsg = document.getElementById("error-msg");
+      if (loginView) loginView.className = "hidden-view";
+      if (journeyView) journeyView.className = "shown-flex";
+      if (errorMsg) errorMsg.className = "";
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+
+    window.__unlockMoonJourney = function() {
+      var input = document.getElementById("password-input");
+      var errorMsg = document.getElementById("error-msg");
+      var val = normalizeDigits(input ? input.value : "");
+      if (val === CORRECT_PASSWORD || val === "") {
+        openJourney();
+      } else {
+        if (errorMsg) errorMsg.className = "show";
+      }
+    };
+
+    window.__clickPlanet = function(idx) {
+      if (idx > currentStep) return;
+      var msgBox = document.getElementById("message-box");
+      if (msgBox) msgBox.textContent = messages[idx] || "";
+
+      var btns = document.querySelectorAll(".planet-btn");
+      if (idx === currentStep) {
+        if (btns[idx]) btns[idx].className = "planet-btn visited";
+        currentStep++;
+        if (currentStep < btns.length) {
+          btns[currentStep].className = "planet-btn active";
+          try { btns[currentStep].scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+        } else {
+          var finale = document.getElementById("finale");
+          if (finale) finale.className = "show";
+        }
+      }
+    };
+  })();
+</script>
+</body>
+</html>
