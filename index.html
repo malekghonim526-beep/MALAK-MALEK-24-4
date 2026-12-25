@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رحلة للقمر 🌙</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;font-family:system-ui,-apple-system,sans-serif;color:#fff;background:#0b0924 radial-gradient(rgba(255,255,255,.45) 1px,transparent 1px) 0 0/36px 36px;display:flex;justify-content:center;align-items:center;padding:20px}
+    .app{width:100%;max-width:440px;min-height:760px;border-radius:24px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(16,13,46,.92),rgba(9,7,28,.96));padding:28px 20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative}
+    h1{text-align:center;font-size:2rem;margin-bottom:8px}
+    .subtitle{text-align:center;color:#d6d3f0;font-size:.98rem;margin-bottom:24px}
+    .lock-screen{margin:auto 0;display:flex;flex-direction:column;gap:16px;align-items:center}
+    .lock-row{display:flex;gap:10px;width:100%;justify-content:center}
+    .btn-start{background:#f5d27a;color:#1c1608;border:none;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer}
+    .pass-input{width:180px;background:rgba(255,255,255,.06);border:1.5px solid #4c7dff;border-radius:12px;padding:12px 14px;color:#fff;font-size:1.1rem;text-align:center;letter-spacing:4px;outline:none}
+    .error-msg{color:#ff8fa3;font-size:.9rem;min-height:22px}
+    .journey-screen{display:none;flex-direction:column;flex:1;justify-content:space-between;gap:16px}
+    .sky{position:relative;height:520px;width:100%}
+    .node{position:absolute;transform:translate(-50%,-50%);border:none;background:transparent;cursor:pointer;transition:transform .25s}
+    .node:hover{transform:translate(-50%,-50%) scale(1.08)}
+    .planet{width:58px;height:58px;border-radius:50%;box-shadow:inset -8px -8px 16px rgba(0,0,0,.45);filter:brightness(.65);transition:filter .35s,box-shadow .35s;position:relative}
+    .node.done .planet{filter:brightness(1.1);box-shadow:0 0 22px rgba(255,232,163,.75),inset -6px -6px 12px rgba(0,0,0,.35)}
+    .ring::after{content:"";position:absolute;top:50%;left:50%;width:92px;height:22px;border:4px solid rgba(235,200,140,.8);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);pointer-events:none}
+    .moon-node .planet{width:72px;height:72px;background:radial-gradient(circle at 30% 30%,#fff7dc,#d8d2be 70%,#9e9886)}
+    .couple-scene{position:absolute;left:48%;bottom:18px;transform:translateX(-50%) scale(.85);opacity:0;transition:opacity .8s,transform .8s;pointer-events:none;text-align:center}
+    .couple-scene.show{opacity:1;transform:translateX(-50%) scale(1)}
+    .heart{font-size:28px;animation:pulse 1.2s infinite}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+    .crescent{width:190px;height:95px;border-bottom:24px solid #ffe07d;border-radius:0 0 190px 190px;margin:-18px auto 0;box-shadow:0 10px 25px rgba(255,224,125,.3)}
+    .avatars{display:flex;justify-content:center;gap:6px;margin-bottom:-8px}
+    .person{width:44px;height:54px;border-radius:22px 22px 10px 10px;position:relative}
+    .person::before{content:"";position:absolute;top:-22px;left:7px;width:30px;height:30px;border-radius:50%;background:#ffd6b8}
+    .boy{background:#5da9ff}.girl{background:#ff7eb6}
+    .message-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:18px 16px;text-align:center;font-size:1.05rem;line-height:1.6;min-height:76px;display:flex;align-items:center;justify-content:center}
+    .sound-btn{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 12px;font-size:.85rem;cursor:pointer}
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="./Talal.5.mp3" loop preload="auto"></audio>
+  <div class="app">
+    <button class="sound-btn" id="soundBtn" type="button">🔊 الصوت</button>
+    <div id="lockScreen" class="lock-screen">
+      <h1>رحلة للقمر 🌙</h1>
+      <p class="subtitle">اكتب الباسورد</p>
+      <div class="lock-row">
+        <button class="btn-start" id="startBtn">ابدا الرحلة</button>
+        <input type="password" id="passInput" class="pass-input" placeholder="••••" maxlength="10" />
+      </div>
+      <div id="errorMsg" class="error-msg"></div>
+    </div>
+    <div id="journeyScreen" class="journey-screen">
+      <div><h1>رحلة للقمر 🌙</h1><p class="subtitle">دوسي على الكواكب بالترتيب لحد القمر.</p></div>
+      <div class="sky" id="sky">
+        <div class="couple-scene" id="coupleScene">
+          <div class="heart">🩷</div>
+          <div class="avatars"><div class="person boy"></div><div class="person girl"></div></div>
+          <div class="crescent"></div>
+        </div>
+      </div>
+      <div class="message-box" id="messageBox">ابدأي من أول كوكب ✨</div>
+    </div>
+  </div>
+  <script>
+    const PASSWORD="24/4",stops=[
+      {name:"عطارد",x:18,y:86,bg:"radial-gradient(circle at 30% 30%,#c8d2ff,#4f63b8)",msg:"من أول ما عرفتك والدنيا بقت أوسع."},
+      {name:"الزهرة",x:82,y:76,bg:"radial-gradient(circle at 30% 30%,#ffe3a3,#c98a3c)",msg:"كل طريق بيعدي عليكي بيبقى أحلى."},
+      {name:"الأرض",x:20,y:65,bg:"radial-gradient(circle at 30% 30%,#7be0ff,#2563eb 65%,#22c55e)",msg:"وجودك بيدي أبرد يوم عندي."},
+      {name:"المريخ",x:80,y:54,bg:"radial-gradient(circle at 30% 30%,#ff9d76,#b83b24)",msg:"ضحكتك هي الشمس بتاعي."},
+      {name:"المشتري",x:22,y:42,bg:"repeating-linear-gradient(180deg,#e7c697 0 10px,#b87d4b 10px 20px,#f2dec0 20px 28px)",msg:"معاكي بحس بالهدوء والأمان."},
+      {name:"زحل",x:78,y:31,bg:"radial-gradient(circle at 35% 30%,#f5deb3,#b5894c)",ring:1,msg:"تفاصيلك الصغيرة كلها غالية عندي."},
+      {name:"أورانوس",x:22,y:19,bg:"radial-gradient(circle at 30% 30%,#b8f2ff,#4da6c9)",msg:"لو لفيت الكون كله هختارك إنتي."},
+      {name:"نبتون",x:78,y:12,bg:"radial-gradient(circle at 30% 30%,#7aa2ff,#273c9c)",msg:"نفسي نكمل الرحلة دي سوا."},
+      {name:"القمر",x:50,y:6,moon:1,msg:"وصلنا للقمر... بس قمري أنا إنتي 🤍"}
+    ];
+    let currentStep=0;
+    const bgMusic=document.getElementById("bgMusic"),soundBtn=document.getElementById("soundBtn");
+    const lockScreen=document.getElementById("lockScreen"),journeyScreen=document.getElementById("journeyScreen"),passInput=document.getElementById("passInput"),startBtn=document.getElementById("startBtn"),errorMsg=document.getElementById("errorMsg"),sky=document.getElementById("sky"),messageBox=document.getElementById("messageBox"),coupleScene=document.getElementById("coupleScene");
+    function syncSoundBtn(){soundBtn.textContent=bgMusic.paused?"🔇 كتم":"🔊 الصوت";}
+    soundBtn.onclick=()=>{if(bgMusic.paused){bgMusic.play().catch(()=>{});}else{bgMusic.pause();}syncSoundBtn();};
+    function unlock(){if(passInput.value.trim()===PASSWORD){lockScreen.style.display="none";journeyScreen.style.display="flex";bgMusic.play().catch(()=>{});syncSoundBtn();}else errorMsg.textContent="الباسورد غلط، جرّب تاني.";}
+    startBtn.onclick=unlock;passInput.onkeydown=e=>{if(e.key==="Enter")unlock();};
+    stops.forEach((s,i)=>{
+      const btn=document.createElement("button");btn.className="node"+(s.moon?" moon-node":"");btn.style.left=s.x+"%";btn.style.top=s.y+"%";
+      const p=document.createElement("div");p.className="planet"+(s.ring?" ring":"");if(!s.moon)p.style.background=s.bg;btn.appendChild(p);
+      btn.onclick=()=>{if(i!==currentStep){messageBox.textContent=`دوسي على الكوكب رقم ${currentStep+1} بالترتيب ✨`;return;}btn.classList.add("done");messageBox.textContent=s.msg;if(++currentStep===stops.length)coupleScene.classList.add("show");};
+      sky.appendChild(btn);
+    });
+  </script>
+</body>
+</html>
